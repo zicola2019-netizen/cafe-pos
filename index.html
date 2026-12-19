@@ -877,10 +877,12 @@ function openPay(method) {
   $('#payAmount').innerHTML = fmt(t.total) + '<i>ج.م</i>';
   $('#cashBox').classList.toggle('hide', method !== 'cash');
   if (method === 'cash') {
-    $('#cashIn').value = Math.ceil(t.total);
+    const inp = $('#cashIn');
+    inp.value = '';
+    inp.placeholder = fmt(t.total);
     updateChange();
   }
-  $('#confirmPay').disabled = false;
+  if (method !== 'cash') $('#confirmPay').disabled = false;
   $('#confirmPay').textContent = method === 'cash' ? 'تأكيد الدفع' : 'تأكيد الدفع بالكارت';
   openModal('payModal');
   if (method === 'cash') setTimeout(() => { const el = $('#cashIn'); el.focus(); el.select(); }, 60);
@@ -888,9 +890,16 @@ function openPay(method) {
 
 function updateChange() {
   const t = draftTotal().total;
-  const paid = Number($('#cashIn').value) || 0;
+  const raw = $('#cashIn').value;
+  const paid = Number(raw) || 0;
   const ch = Math.round((paid - t) * 100) / 100;
   const out = $('#changeOut');
+  if (raw === '') {
+    out.textContent = '—';
+    out.classList.remove('neg');
+    $('#confirmPay').disabled = true;
+    return;
+  }
   out.textContent = fmt(ch) + ' ج.م';
   out.classList.toggle('neg', ch < 0);
   $('#confirmPay').disabled = paid < t;
