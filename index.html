@@ -1127,6 +1127,7 @@ function bind() {
   });
 
   $('#cashIn').addEventListener('input', updateChange);
+  $('#cashIn').addEventListener('focus', e => { try { e.target.select(); } catch (err) {} });
   $('#cashChips').addEventListener('click', e => {
     const b = e.target.closest('[data-cash]');
     if (!b) return;
